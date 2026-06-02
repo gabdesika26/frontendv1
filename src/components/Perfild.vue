@@ -6,20 +6,11 @@
   <div>
    <h2><i>{{ mensaje }}</i></h2>
   </div>
-    <div>    
-<form class="Perfil"> 
-    <label><b>Usuar</b></label><br>
-    <input class="cajon" type="text"/>
-    <br/>
-</form> 
-    <router-link to="/perfildocview"><button class="boton2">Iniciar</button></router-link>
-<br>
-    <h3>¿No te has registrado?</h3>
-    <router-link to="/regisview"><button class="boton1">Registrarse</button></router-link>
-<br>    
-    <router-link to="/"><button class="boton3">Home</button></router-link>
 
-</div>
+<router-link to="regisinterview"><button class="boton2">Registrar pacientes</button></router-link>       
+ <input class="busqueda" type="text" id="busquedaInput" placeholder="Buscar..." @submit.prevent="Buscar">
+<br>    
+<router-link to="/"><button class="boton3">Home</button></router-link>
 </template>
 
 <script>
@@ -30,12 +21,29 @@ export default {
   },
   data(){
     return {
-      mensaje :"Ingresa tus credenciales para continuar:",
+      mensaje :"Busque sus pacientes:",
       cambio : false,
       nivel : 0
     }
+  },
+   methods:{
+    async cargarpacientes(){
+      const token = localStorage.getItem('token');
+
+     try{
+      const respuesta = await axios.post('http://10.71.214.225:3000/crearinterno',{
+        headers:{
+          'Authorization': token
+        }
+       });
+       console.log("Mis pacientes son:", respuesta.data);
+    }catch (error){
+      alert("Tu sesion expiro. Vuelve a iniciar sesion");
+    }
   }
 }
+}
+
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
@@ -47,7 +55,7 @@ h1{
 }
 h2{
   font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-  text-align:center;
+  text-align:left;
   font-size: 22px;
   color: rgba(11, 11, 11, 0.774);
 }
@@ -58,7 +66,10 @@ h3{
   color: rgba(11, 11, 11, 0.774);
 
 }
-
+.busqueda{
+  float: left;
+  font-size: 25px; 
+  font-family: 'Times New Roman', Times, serif;}
 
 .Perfil{
   text-align: center;
@@ -75,26 +86,17 @@ h3{
   color: rgba(30, 29, 29, 0.937);
   padding: 8px 40px;
 }
-
-.boton1{
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 150%;
-  color: whitesmoke;
-  width : 10%;
-  height : 30%;
-  margin : 0px;
-  background-color: black;    
-}
-
 .boton2{
   font-family: 'Times New Roman', Times, serif;
   font-size: 150%;
   color: whitesmoke;
-  width : 8%;
+  width : 18%;
   height : 30%;
   margin : 5px;
   background-color: black;
+  float: center;
 }
+
 .boton3{
   font-family: 'Times New Roman', Times, serif;
   font-size: 150%;

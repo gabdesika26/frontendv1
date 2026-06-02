@@ -7,50 +7,53 @@
    <h2><i>{{ mensaje }}</i></h2>
   </div>
     <div>    
-<form class="Registro"><b> 
+<form class="Registro" @submit.prevent="registrar"><b> 
     <label>Identificacion</label><br>
-    <select class="selector">
+    <select class="selector" v-model="formulario.tipo_identificacion" required>
     <option value="CC">CC</option>
     <option value="TI">TI</option>
+    <option value="NIT">NIT</option>
     </select>
-    <input class="cajon" type="text"/>
+    <input class="cajon" type="number" v-model="formulario.numero_identificacion" required/>
     <br/>
     <label>Nombres</label><br>
-    <input class="cajon" type="text"/>
+    <input class="cajon" type="text" v-model="formulario.nombre" required/>
     <br/>
     <label>Apellidos</label><br>
-    <input class="cajon" type="text"/>
+    <input class="cajon" type="text" v-model="formulario.apellido" required/>
     <br/>
     <label>Edad</label><br>
-    <input class="cajon" type="text"/>
+    <input class="cajon" type="text" v-model="formulario.edad" required/>
     <br/>
     <label>Numero de celular</label><br>
-    <input class="cajon" type="number"/>
+    <input class="cajon" type="number" v-model="formulario.celular" required/>
     <br/>
     <label>Correo</label><br>
-    <input class="cajon" type="email"/>
+    <input class="cajon" type="email" v-model="formulario.correo" required/>
     <br/>
     <label>Contraseña</label><br>
-    <input class="cajon" type="password"/>
+    <input class="cajon" type="password" v-model="formulario.contraseña" required/>
     <br/>
     <label>Repita la contraseña</label><br>
-    <input class="cajon" type="password"/>
+    <input class="cajon" type="password" v-model="formulario.confirmar_contraseña" required/>
     <br/>
     <label>Codigo de registro</label><br>
-    <input class="cajon" type="text"/>
+    <input class="cajon" type="text" v-model="formulario.codigo" required/>
     <br/>
-    <select class="selector">
-    <option value="masculinp">Masculino</option>
+    <select class="selector" v-model="formulario.sexo" required>
+    <option value="masculino">Masculino</option>
     <option value="femenino">Femenino</option>
     </select>
     <br/>
-    <select class="selector">
-    <option value="pasciente">Pasciente</option>
+    <select class="selector" v-model="formulario.rol" required>
+    <option value="paciente">Paciente</option>
     <option value="doctor">Doctor</option>
      <option value="hospital">Hospital</option>
     </select></b>
-</form>
+     <br/>
     <input class="boton2" type="submit" value="Enviar"/>
+</form>
+
 <br>
     <h3>¿Ya te registraste?</h3>
     <router-link to="/aboutview"><button class="boton1">Iniciar Sesion</button></router-link>
@@ -61,6 +64,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   name: 'Regis',
   props: {
@@ -70,7 +75,55 @@ export default {
     return {
       mensaje :"Diligencia tus datos:",
       cambio : false,
-      nivel : 0
+      nivel : 0,
+      formulario: {
+        tipo_identificacion:'',
+        numero_identificacion:'',
+        nombre: '',
+        apellido:'',
+        edad:'',
+        celular:'',
+        correo:'',
+        contraseña:'',
+        confirmar_contraseña:'',
+        codigo:'',
+        sexo:'',
+        rol:'',
+      }
+    }
+  },
+  methods:{
+    async registrar(){
+      if (this.formulario.contraseña !== this.formulario.confirmar_contraseña){
+        alert ("Las contraseñas no coinciden");
+        return;
+      }
+     try{
+      const respuesta = await axios.post('http://10.71.214.225:3000/registro',{
+       tipo_identificacion: this.formulario.tipo_identificacion,
+       numero_identificacion: this.formulario.numero_identificacion,
+       nombre: this.formulario.nombre,
+       apellido: this.formulario.apellido,
+       edad: this.formulario.edad,
+       celular: this.formulario.celular,
+       correo: this.formulario.correo,
+       contraseña: this.formulario.contraseña,
+       codigo: this.formulario.codigo,
+       sexo: this.formulario.sexo,
+       rol: this.formulario.rol,
+      });
+      alert(respuesta.data.mensaje);
+
+      this.formulario={tipo_identificacion:'', numero_identificacion:'', nombre:'', apellido:'', edad:'', celular:'', correo: '', contraseña:'', confirmar_contraseña:'', codigo:'', sexo:'', rol:''};
+     } 
+     catch (error){
+      console.log(error)
+      if(error.respuesta){
+        alert(error.respuesta.data.mensaje)
+      } else {
+        alert("Error de conexion con el servidor "+error);
+      }
+     }
     }
   }
 }

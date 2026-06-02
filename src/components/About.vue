@@ -6,16 +6,17 @@
   <div>
    <h2><i>{{ mensaje }}</i></h2>
   </div>
-    <div>    
-<form class="imicio"> 
-    <label><b>Usuario</b></label><br>
-    <input class="cajon" type="text"/>
+  <div>      
+<form class="inicio"  @submit.prevent="ingresar"> 
+    <label><b>Correo</b></label><br>
+    <input class="cajon" type="text" v-model="formulario.correo" required/>
     <br/>
     <label><b>Contraseña</b></label><br>
-    <input class="cajon" type="password"/>
+    <input class="cajon" type="password" v-model="formulario.contraseña" required/>
     <br/>
+    <input class="boton2" type="submit" value="Ingresar"/>
 </form> 
-      <input class="boton2" type="submit" value="Ingresar"/>
+
 <br>
     <h3>¿No te has registrado?</h3>
     <router-link to="/regisview"><button class="boton1">Registrarse</button></router-link>
@@ -26,6 +27,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   name: 'About',
   props: {
@@ -35,7 +38,53 @@ export default {
     return {
       mensaje :"Ingresa tus credenciales para continuar:",
       cambio : false,
-      nivel : 0
+      nivel : 0,
+      formulario: {
+        correo:'',
+        contraseña:'',
+      }
+    }
+  },
+  methods:{
+    async ingresar(){
+     try{
+      const respuesta = await axios.post('http://10.71.214.225:3000/login',{
+       correo: this.formulario.correo,
+       contraseña: this.formulario.contraseña,
+      });
+      console.log("token es:", respuesta.data.token);
+
+      localStorage.setItem("token",respuesta.data.token);
+      
+      const autenticacion=respuesta.data.usuario.rol
+      if (autenticacion=="doctor"){
+
+      this.$router.push('/perfildocview')
+
+      } else if (autenticacion=="paciente"){
+
+      this.$router.push('/perfilpacview') 
+
+      } else if (autenticacion=="hospital"){
+
+      this.$router.push('/perfilhosview')
+
+      } else {
+        alert("error");
+        return;
+      }
+      
+      alert(respuesta.data.mensaje);
+
+      this.formulario={correo:'', contraseña:'', };
+     } 
+     catch (error){
+      if(error.respuesta){
+        alert(error.respuesta.data.mensaje)
+      } else {
+        alert("Error de conexion con el servidor "+error);
+      }
+     }
     }
   }
 }
@@ -63,7 +112,7 @@ h3{
 }
 
 
-.imicio{
+.inicio{
   text-align: center;
   color: black;
   font-family: 'Times New Roman', Times, serif;
@@ -91,7 +140,7 @@ h3{
 
 .boton2{
   font-family: 'Times New Roman', Times, serif;
-  font-size: 150%;
+  font-size: 50%;
   color: whitesmoke;
   width : 8%;
   height : 30%;

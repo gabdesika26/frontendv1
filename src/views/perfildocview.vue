@@ -1,6 +1,6 @@
 <template>
   <div class="perfildocview">
-    <Perfild msg="Doctor"/>
+    <Perfild msg="Bienvenido Doctor"/>
   </div>
 </template>
 
