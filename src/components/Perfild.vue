@@ -6,14 +6,32 @@
   <div>
    <h2><i>{{ mensaje }}</i></h2>
   </div>
+   <input class="busqueda" type="text" id="busquedaInput" placeholder="Buscar..." @submit.prevent="Buscar">
+   <br>
+  <div v-if="pacientes.length ===0" class="lista">
+    <p>Aun no hay paciente.</p>
+  </div> 
 
+  <ul class="lista-pacientes" v-else>
+     <li
+      v-for="paciente in pacientes"
+      :key="paciente._id"
+      @click="iralpaciente(paciente._id)"
+      class="lista">
+       {{ paciente.tipo_identificacion}}{{ paciente.numero_identificacion }}
+       <small>({{ paciente.nombre }})</small>
+    
+    </li>
+  </ul>
+ 
 <router-link to="regisinterview"><button class="boton2">Registrar pacientes</button></router-link>       
- <input class="busqueda" type="text" id="busquedaInput" placeholder="Buscar..." @submit.prevent="Buscar">
 <br>    
 <router-link to="/"><button class="boton3">Home</button></router-link>
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   name: 'Perfild',
   props: {
@@ -23,25 +41,41 @@ export default {
     return {
       mensaje :"Busque sus pacientes:",
       cambio : false,
-      nivel : 0
+      nivel : 0,
+      pacientes:[]
     }
+  },
+  async mounted(){
+      await this.cargarpacientes();
   },
    methods:{
     async cargarpacientes(){
       const token = localStorage.getItem('token');
 
      try{
-      const respuesta = await axios.post('http://10.71.214.225:3000/crearinterno',{
+      const respuesta = await axios.get('http://10.71.214.225:3000/mispacientes',{
         headers:{
           'Authorization': token
         }
        });
-       console.log("Mis pacientes son:", respuesta.data);
+
+       this.pacientes = respuesta.data;
+
     }catch (error){
-      alert("Tu sesion expiro. Vuelve a iniciar sesion");
+      if(error.respuesta && error.response.status === 401){
+        alert("Tu sesion expiro");
+        this.$router.push('/');
+      } else {
+        console.error("error al cargar pacientes", error);
+      }
     }
-  }
-}
+  },
+
+
+  iralpaciente(id_del_paciente){
+    this.$router.push('perfilpacview'+id_del_paciente);
+   }
+ }
 }
 
 </script>
@@ -105,6 +139,11 @@ h3{
   height : 30%;
   margin : 5px;
   background-color: black;
+}
+.lista{
+  color: black;
+  font-family: 'Times New Roman', Times, serif;
+  text-align: left;
 }
 
 </style>

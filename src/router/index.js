@@ -71,6 +71,7 @@ const routes = [
     }
   },
   {
+    meta: {requiereAut: true},
     path: '/regisinterview',
     name: 'regisinter',
     // route level code-splitting

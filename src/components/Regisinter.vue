@@ -92,6 +92,7 @@ export default {
   },
   methods:{
     async registrarinter(){
+      const token = localStorage.getItem('token');
       if (this.formulario.contraseña !== this.formulario.confirmar_contraseña){
         alert ("Las contraseñas no coinciden");
         return;
@@ -109,6 +110,11 @@ export default {
        codigo: this.formulario.codigo,
        sexo: this.formulario.sexo,
        rol: this.formulario.rol,
+       rol_a_crear: "paciente" ,
+      }, {
+        headers: {
+         'Authorization':token
+        }
       });
       alert(respuesta.data.mensaje);
 
