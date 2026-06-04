@@ -48,13 +48,14 @@ export default {
   methods:{
     async ingresar(){
      try{
-      const respuesta = await axios.post('http://10.71.214.225:3000/login',{
+      const respuesta = await axios.post('http://10.187.253.225:3000/login',{
        correo: this.formulario.correo,
        contraseña: this.formulario.contraseña,
       });
       console.log("token es:", respuesta.data.token);
 
       localStorage.setItem("token",respuesta.data.token);
+      localStorage.setItem('rolUsuario', respuesta.data.usuario.rol);
       
       const autenticacion=respuesta.data.usuario.rol
       if (autenticacion=="doctor"){
@@ -140,9 +141,9 @@ h3{
 
 .boton2{
   font-family: 'Times New Roman', Times, serif;
-  font-size: 50%;
+  font-size: 25px;
   color: whitesmoke;
-  width : 8%;
+  width : 10%;
   height : 30%;
   margin : 5px;
   background-color: black;

@@ -50,7 +50,7 @@ const routes = [
   },
        {
     meta: {requiereAut: true},    
-    path: '/perfilpacview',
+    path: '/perfilpacview/:id?',
     name: 'Perfilp',
     // route level code-splitting
     // this generates a separate chunk (perfilpacview.[hash].js) for this route
@@ -58,6 +58,7 @@ const routes = [
     component: function () {
       return import(/* webpackChunkName: "perfilpacview" */ '../views/perfilpacview.vue')
     }
+    
   },
        {
     meta: {requiereAut: true},

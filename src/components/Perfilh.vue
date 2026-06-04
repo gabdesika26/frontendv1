@@ -6,35 +6,219 @@
   <div>
    <h2><i>{{ mensaje }}</i></h2>
   </div>
-    <div> 
-<router-link to="/"><button class="boton2">Administrar pacientes</button></router-link>       
- <input class="busqueda" type="text" id="busquedaInput" placeholder="Buscar...">
-  <div class="dropdown">
-      <a href="#" class="dropbtn">Pascientes</a>
-      <div class="dropdown-content">
-        <router-link to="/aboutview"><button onclick="location.href='#'">1234</button></router-link>
-        <router-link to="/regisview"><button onclick="location.href='#'">0000</button></router-link>
-      </div> 
-    </div>
-<br>    
-    <router-link to="/"><button class="boton3">Home</button></router-link>
+  <div class="seccion-lista">
+    <h3>Tus Doctores Registrados</h3>
 
+   <input class="busqueda" type="text" v-model="busquedadoctores" placeholder="Buscar doctor...">
+   <br>
+
+  <div class="controles-orden" v-if="doctores.length > 0">
+    <button 
+      class="btn-orden" 
+      :class="{ 'activo': ordenactual === 'antiguedad' }" 
+      @click="ordenactual = 'antiguedad'">
+      Por Antigüedad
+    </button>
+    <button 
+      class="btn-orden" 
+      :class="{ 'activo': ordenactual === 'numero' }" 
+      @click="ordenactual = 'numero'">
+      Por Número
+    </button>
+  </div>
+
+  <div v-if="doctores.length ===0" class="lista">
+    <p>Aun no hay doctores registrados.</p>
+  </div> 
+
+  <ul class="lista-items" v-else>
+     <li
+      v-for="doctor in doctoresfiltrados"
+      :key="doctor._id"
+      class="cajoncito">
+
+     <div class="info-usuario" @click="mostraraldoctor(doctor._id)">
+     <strong>{{ doctor.tipo_identificacion }}{{ doctor.numero_identificacion }}<small>({{ doctor.nombre }})</small></strong>
+       <p v-if="doctor.cargo" class="subtexto">Especialidad: {{ doctor.cargo }}</p>
+     </div>
+     
+     <button class="btn-eliminar" @click.stop="eliminardoctores(doctor._id)">
+         Eliminar
+       </button>
+       </li>
+  </ul>
 </div>
+
+<hr class="separador">
+
+  <div class="seccion-lista">
+    <h3> Tus Pacientes Registrados</h3>
+
+    <input class="busqueda" type="text" v-model="busquedapacientes" placeholder="Buscar paciente por número...">
+    <br>
+
+    <div class="controles-orden" v-if="pacientes.length > 0">
+      <button class="btn-orden" :class="{ 'activo': ordenactualpacientes === 'antiguedad' }" @click="ordenactualpacientes = 'antiguedad'">Por Antigüedad</button>
+      <button class="btn-orden" :class="{ 'activo': ordenactualpacientes === 'numero' }" @click="ordenactualpacientes = 'numero'">Por Número</button>
+    </div>
+
+    <div v-if="pacientes.length === 0" class="lista">
+      <p>Aún no hay pacientes registrados.</p>
+    </div> 
+
+    <ul class="lista-items" v-else>
+       <li v-for="paciente in pacientesfiltrados" 
+       :key="paciente._id" 
+       class="cajoncito">
+       <div class="info-usuario" @click="iralpaciente(paciente._id)">
+         <strong>{{ paciente.tipo_identificacion }} {{ paciente.numero_identificacion }} <small>({{ paciente.nombre }})</small></strong>
+       </div>
+       <button class="btn-eliminar" @click.stop="eliminarpaciente(paciente._id)">Eliminar</button>
+      </li>
+    </ul>
+  </div>
+ 
+<router-link to="regisinterview"><button class="boton2">Registrar</button></router-link>       
+<br>    
+<router-link to="/"><button class="boton3">Home</button></router-link>
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
-  name: 'Perfild',
+  name: 'Perfilh',
   props: {
     msg: String
   },
   data(){
     return {
-      mensaje :"Busque sus pacientes:",
+      mensaje :"Busque sus usuarios:",
       cambio : false,
-      nivel : 0
+      nivel : 0,
+      doctores:[],
+      busquedadoctores:'',
+      ordenactual: 'antiguedad',
+
+      pacientes: [],
+      busquedapacientes: '',
+      ordenactualpacientes: 'antiguedad'
     }
-  }
+  },
+
+  computed: {
+
+    doctoresfiltrados() {
+      let resultado = this.doctores;
+      if (this.busquedadoctores.trim() !== '') {
+        const terminobusqueda = this.busquedadoctores.trim().toLowerCase();
+        resultado = resultado.filter(doc => String(doc.numero_identificacion).includes(terminobusqueda));
+       }
+       resultado = [...resultado];
+       if (this.ordenactualdoctores === 'numero') {
+        resultado.sort((a, b) => Number(a.numero_identificacion) - Number(b.numero_identificacion));
+      }
+      return resultado.slice(0, 5);
+    },
+    pacientesfiltrados() {
+      let resultado = this.pacientes;
+      if (this.busquedapacientes.trim() !== '') {
+        const terminobusqueda = this.busquedapacientes.trim().toLowerCase();
+        resultado = resultado.filter(pac => String(pac.numero_identificacion).includes(terminobusqueda));
+       }
+       resultado = [...resultado];
+       if (this.ordenactualpacientes === 'numero') {
+        resultado.sort((a, b) => Number(a.numero_identificacion) - Number(b.numero_identificacion));
+      }
+      return resultado.slice(0, 5);
+      }
+     },
+
+  async mounted(){
+      await this.cargardoctores();
+      await this.cargarpacientes();
+  },
+   methods:{
+    async cargardoctores(){
+      const token = localStorage.getItem('token');
+
+     try{
+      const respuesta = await axios.get('http://10.187.253.225:3000/misdoctores',{
+        headers:{
+          'Authorization': token
+        }
+       });
+
+       this.doctores = respuesta.data;
+
+    }catch (error){
+      if(error.respuesta && error.response.status === 401){
+        alert("Tu sesion expiro");
+        this.$router.push('/');
+      } else {
+        console.error("error al cargar doctores", error);
+      }
+    }
+  },
+
+  async eliminardoctores(id_del_doctor) {
+    const confirmacion = confirm("¿Estás seguro de que deseas eliminar a este doctor?");
+    if (!confirmacion) return;
+
+    const token = localStorage.getItem('token');
+
+    try {
+    await axios.delete('http://10.187.253.225:3000/eliminar/' + id_del_doctor, {
+      headers: {
+       'Authorization': token
+       }
+});
+
+      this.doctores = this.doctor.filter(doctor => doctor._id !== id_del_doctor);
+      
+      alert("Paciente eliminado exitosamente.");
+
+    } catch (error) {
+      console.error("Error al eliminar el doctor", error);
+      alert("Hubo un error al intentar eliminar el doctor.");
+    }
+  },
+  async cargarpacientes(){
+      const token = localStorage.getItem('token');
+      try {
+        const respuesta = await axios.get('http://10.187.253.225:3000/mispacientes',{
+          headers:{ 'Authorization': token }
+        });
+        this.pacientes = respuesta.data;
+      } catch (error) {
+        console.error("Error al cargar pacientes", error);
+      }
+    },
+    mostraraldoctor(id_del_doctor){
+    this.$router.push('/detalledoctor/'+id_del_doctor);
+   },
+
+    async eliminarpaciente(id_del_paciente) {
+      const confirmacion = confirm("¿Estás seguro de que deseas eliminar a este paciente?");
+      if (!confirmacion) return;
+      const token = localStorage.getItem('token');
+
+      try {
+        await axios.delete('http://10.187.253.225:3000/eliminar/' + id_del_paciente, {
+          headers: { 'Authorization': token }
+        });
+        this.pacientes = this.pacientes.filter(pac => pac._id !== id_del_paciente);
+        alert("Paciente eliminado exitosamente.");
+      } catch (error) {
+        console.error("Error al eliminar el paciente", error);
+        alert("Hubo un error al intentar eliminar el paciente.");
+      }
+    },
+
+       iralpaciente(id_del_paciente){
+    this.$router.push('/perfilpacview/'+id_del_paciente);
+   }
+ }
 }
 
 </script>
@@ -48,7 +232,7 @@ h1{
 }
 h2{
   font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-  text-align:left;
+  text-align:center;
   font-size: 22px;
   color: rgba(11, 11, 11, 0.774);
 }
@@ -59,26 +243,73 @@ h3{
   color: rgba(11, 11, 11, 0.774);
 
 }
-.busqueda{
-  float: left;
-  font-size: 25px; 
-  font-family: 'Times New Roman', Times, serif;}
+.seccion-lista {
+  margin-bottom: 40px;
+}
 
-.Perfil{
-  text-align: center;
-  color: black;
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 30px;
+.separador {
+  border: 0;
+  height: 1px;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+  margin: 30px 0;
+}
+
+.busqueda {
   float: center;
-  padding: 20px;
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 20px auto; /* Centrado igual que la lista */
+  padding: 15px 20px;
+  font-size: 18px; 
+  font-family: 'Times New Roman', Times, serif;
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 8px; /* Bordes redondeados como el cajoncito */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Sombra igual al cajoncito */
+  box-sizing: border-box;
+  transition: box-shadow 0.2s;
 }
-.cajon{
-  font-size: 15px;
-  font-family:Arial, Helvetica, sans-serif;
-  text-align: center;
-  color: rgba(30, 29, 29, 0.937);
-  padding: 8px 40px;
+
+.busqueda:focus {
+  outline: none;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2); /* Sombra más fuerte al hacer clic */
+  border-color: #3cd9e7;
 }
+
+.controles-orden {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.btn-orden {
+  font-family: 'Times New Roman', Times, serif;
+  background-color: #eee;
+  color: #333;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 8px 16px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-orden:hover {
+  background-color: #ddd;
+}
+
+.btn-orden.activo {
+  background-color: #3cd9e7;
+  color: white;
+  border-color: #165783;
+  font-weight: bold;
+}
+
 .boton2{
   font-family: 'Times New Roman', Times, serif;
   font-size: 150%;
@@ -98,6 +329,76 @@ h3{
   height : 30%;
   margin : 5px;
   background-color: black;
+}
+.lista{
+  font-family: 'Times New Roman', Times, serif;
+  color: black;
+  font-size: 30px;
+}
+
+.lista-items { 
+  font-family: 'Times New Roman', 
+  Times, serif; 
+  list-style-type: none; 
+  max-width: 600px; 
+  margin: 20px auto; 
+  padding: 0; 
+  color: black; 
+}
+
+.cajoncito {
+  display: flex; /* Para poner la info a la izquierda y el botón a la derecha */
+  justify-content: space-between;
+  align-items: center;
+  
+  
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 8px; /* Bordes redondeados */
+  margin-bottom: 10px;
+  padding: 15px 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cajoncito:hover {
+  transform: translateY(-2px); /* Se levanta un poquito al pasar el mouse */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.info-usuario {
+  flex-grow: 1; /* Ocupa todo el espacio izquierdo posible */
+  cursor: pointer; /* Cambia el mouse a una manito */
+  text-align: left;
+  font-size: 18px;
+  color: #333;
+}
+
+.info-usuario small {
+  color: #666;
+  font-size: 14px;
+}
+
+.subtexto { 
+  margin: 2px 0 0 0; 
+  font-size: 14px; 
+  color: #555; 
+}
+
+.btn-eliminar {
+  font-family: 'Times New Roman', Times, serif;
+  background-color: #3cd9e7; /* Rojo de peligro */
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-eliminar:hover {
+  background-color: #165783; /* Rojo más oscuro al pasar el mouse */
 }
 
 </style>

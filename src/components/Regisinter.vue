@@ -6,13 +6,27 @@
   <div>
    <h2><i>{{ mensaje }}</i></h2>
   </div>
-    <div>    
-<form class="Registrar" @submit.prevent="registrarinter"><b> 
+
+<form class="Registrar" @submit.prevent="registrarinter"> 
+  
+  <div v-if="rolCreador === 'hospital'">
+     <label>¿Qué tipo de usuario vas a registrar?</label><br>
+     <br/>
+     <select class="selector" v-model="formulario.rol" required>
+     <option value="paciente">Paciente</option>
+     <option value="doctor">Doctor</option>
+    
+     </select>
+    </div><br/>
+
+    <div v-if="formulario.rol === 'doctor'">
+      <label>Cargo o Especialidad</label><br>
+      <input class="cajon" type="text" v-model="formulario.cargo" placeholder="Ej: Cardiólogo" required/>
+    </div>
     <label>Identificacion</label><br>
     <select class="selector" v-model="formulario.tipo_identificacion" required>
-    <option value="CC">CC</option>
-    <option value="TI">TI</option>
-    <option value="NIT">NIT</option>
+     <option value="CC">CC</option>
+     <option v-if="formulario.rol === 'paciente'" value="TI">TI</option>
     </select>
     <input class="cajon" type="number" v-model="formulario.numero_identificacion" required/>
     <br/>
@@ -45,20 +59,15 @@
     <option value="femenino">Femenino</option>
     </select>
     <br/>
-    <select class="selector" v-model="formulario.rol" required>
-    <option value="paciente">Paciente</option>
-    </select></b>
-     <br/>
     <input class="boton2" type="submit" value="Enviar"/>
 </form>
 
 <br>
-    <h3>Mira a tus pacientes registrados</h3>
-    <router-link to="perfildocview"><button class="boton1">Ver pacientes</button></router-link>
+    <h3>Mira a tus pacientes y doctores registrados</h3>
+    <router-link to="perfilhosview"><button class="boton1">Ver registrados</button></router-link>
 <br>    
     <router-link to="/"><button class="boton3">Home</button></router-link>
 
-</div>
 </template>
 
 <script>
@@ -72,6 +81,7 @@ export default {
   data(){
     return {
       mensaje :"Diligencia los datos:",
+      rolCreador: '',
       cambio : false,
       nivel : 0,
       formulario: {
@@ -87,9 +97,34 @@ export default {
         codigo:'',
         sexo:'',
         rol:'',
+        cargo:'',
       }
     }
   },
+
+mounted() {
+    this.rolCreador = localStorage.getItem('rolUsuario');
+
+
+    if (this.rolCreador === 'doctor') {
+      this.formulario.rol = 'paciente';
+    } 
+
+    else if (this.rolCreador === 'hospital') {
+      this.formulario.rol = 'paciente';
+    }
+  },
+
+  watch: {
+    'formulario.rol': function(nuevoRolElegido) {
+
+      if (nuevoRolElegido === 'doctor' && this.formulario.tipo_identificacion === 'TI') {
+        this.formulario.tipo_identificacion = 'CC';
+      }
+    }
+  },
+
+
   methods:{
     async registrarinter(){
       const token = localStorage.getItem('token');
@@ -98,7 +133,7 @@ export default {
         return;
       }
      try{
-      const respuesta = await axios.post('http://10.71.214.225:3000/crearinterno',{
+      const respuesta = await axios.post('http://10.187.253.225:3000/crearinterno',{
        tipo_identificacion: this.formulario.tipo_identificacion,
        numero_identificacion: this.formulario.numero_identificacion,
        nombre: this.formulario.nombre,
@@ -111,6 +146,7 @@ export default {
        sexo: this.formulario.sexo,
        rol: this.formulario.rol,
        rol_a_crear: "paciente" ,
+       cargo: this.formulario.rol === 'doctor' ? this.formulario.cargo : null
       }, {
         headers: {
          'Authorization':token

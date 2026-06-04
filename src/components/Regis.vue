@@ -8,23 +8,50 @@
   </div>
     <div>    
 <form class="Registro" @submit.prevent="registrar"><b> 
+</br>
+    <select class="selector" v-model="formulario.rol" required>
+      <option value="" disabled>Seleccione el rol...</option>
+      <option value="paciente">Paciente</option>
+      <option value="doctor">Doctor</option>
+      <option value="hospital">Hospital</option>
+    </select></b>
+    <br></br>
+  <div v-if="formulario.rol === 'doctor'">
+      <label>Cargo o Especialidad</label><br>
+      <input class="cajon" type="text" v-model="formulario.cargo" placeholder="Ej: Cardiólogo" required/>
+    </div>
+     <br/>
     <label>Identificacion</label><br>
     <select class="selector" v-model="formulario.tipo_identificacion" required>
-    <option value="CC">CC</option>
-    <option value="TI">TI</option>
-    <option value="NIT">NIT</option>
+      <option v-if="formulario.rol !== 'hospital'" value="CC">CC</option>
+      
+      <option v-if="formulario.rol === 'paciente'" value="TI">TI</option>
+      
+      <option v-if="formulario.rol === 'hospital'" value="NIT">NIT</option>
     </select>
+
     <input class="cajon" type="number" v-model="formulario.numero_identificacion" required/>
     <br/>
     <label>Nombres</label><br>
     <input class="cajon" type="text" v-model="formulario.nombre" required/>
     <br/>
-    <label>Apellidos</label><br>
-    <input class="cajon" type="text" v-model="formulario.apellido" required/>
-    <br/>
+
+    <div v-if="formulario.rol !== 'hospital'">
+      <label>Apellidos</label><br>
+      <input class="cajon" type="text" v-model="formulario.apellido" required/>
+      <br/>
+
     <label>Edad</label><br>
     <input class="cajon" type="text" v-model="formulario.edad" required/>
     <br/>
+
+    <label>Sexo</label><br>
+      <select class="selector" v-model="formulario.sexo" required>
+        <option value="masculino">Masculino</option>
+        <option value="femenino">Femenino</option>
+      </select>
+      <br/>
+      </div> 
     <label>Numero de celular</label><br>
     <input class="cajon" type="number" v-model="formulario.celular" required/>
     <br/>
@@ -40,17 +67,8 @@
     <label>Codigo de registro</label><br>
     <input class="cajon" type="text" v-model="formulario.codigo" required/>
     <br/>
-    <select class="selector" v-model="formulario.sexo" required>
-    <option value="masculino">Masculino</option>
-    <option value="femenino">Femenino</option>
-    </select>
+
     <br/>
-    <select class="selector" v-model="formulario.rol" required>
-    <option value="paciente">Paciente</option>
-    <option value="doctor">Doctor</option>
-     <option value="hospital">Hospital</option>
-    </select></b>
-     <br/>
     <input class="boton2" type="submit" value="Enviar"/>
 </form>
 
@@ -89,9 +107,30 @@ export default {
         codigo:'',
         sexo:'',
         rol:'',
+        cargo: ''
       }
     }
   },
+
+watch: {
+    'formulario.rol': function(nuevoRol) {
+      if (nuevoRol === 'hospital') {
+        this.formulario.tipo_identificacion = 'NIT';
+        this.formulario.apellido = '';
+        this.formulario.edad = '';
+        this.formulario.sexo = '';
+        this.formulario.cargo = '';
+      } else if (nuevoRol === 'doctor') {
+        this.formulario.tipo_identificacion = 'CC';
+      } else if (nuevoRol === 'paciente') {
+        if (this.formulario.tipo_identificacion === 'NIT') {
+          this.formulario.tipo_identificacion = 'CC';
+        }
+        this.formulario.cargo = '';
+      }
+    }
+  },
+
   methods:{
     async registrar(){
       if (this.formulario.contraseña !== this.formulario.confirmar_contraseña){
@@ -99,7 +138,7 @@ export default {
         return;
       }
      try{
-      const respuesta = await axios.post('http://10.71.214.225:3000/registro',{
+      const respuesta = await axios.post('http://10.187.253.225:3000/registro',{
        tipo_identificacion: this.formulario.tipo_identificacion,
        numero_identificacion: this.formulario.numero_identificacion,
        nombre: this.formulario.nombre,

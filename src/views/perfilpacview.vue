@@ -8,7 +8,7 @@
 // @ is an alias to /src
 import Perfilp from '@/components/Perfilp.vue';
 export default {
-  name: 'Perfilpas',
+  name: 'Perfilpac',
   components: {
     Perfilp
   }
