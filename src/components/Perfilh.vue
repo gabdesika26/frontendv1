@@ -37,14 +37,23 @@
       :key="doctor._id"
       class="cajoncito">
 
-     <div class="info-usuario" @click="mostraraldoctor(doctor._id)">
-     <strong>{{ doctor.tipo_identificacion }}{{ doctor.numero_identificacion }}<small>({{ doctor.nombre }})</small></strong>
-       <p v-if="doctor.cargo" class="subtexto">Especialidad: {{ doctor.cargo }}</p>
-     </div>
+    <div class="cajoncito-cabecera">
+         <div class="info-usuario" @click="toggleDoctor(doctor._id)">
+           <strong>{{ doctor.tipo_identificacion }}{{ doctor.numero_identificacion }} </strong>
+           <p class="ver-mas">{{ doctorExpandido === doctor._id ? 'Ocultar detalles' : 'Ver detalles' }}</p>
+         </div>
      
      <button class="btn-eliminar" @click.stop="eliminardoctores(doctor._id)">
          Eliminar
        </button>
+      </div>
+   
+       <div class="detalles-desplegables" v-if="doctorExpandido === doctor._id">
+        <p><strong>Nombre:</strong>{{ doctor.nombre }} {{ doctor.apellido }} </p>
+        <p><strong>Correo:</strong> {{ doctor.correo }}</p>
+        <p><strong>Celular:</strong> {{doctor.celular }}</p>
+        <p><strong>Cargo:</strong> {{doctor.cargo}}</p>
+       </div>
        </li>
   </ul>
 </div>
@@ -70,6 +79,7 @@
        <li v-for="paciente in pacientesfiltrados" 
        :key="paciente._id" 
        class="cajoncito">
+
        <div class="info-usuario" @click="iralpaciente(paciente._id)">
          <strong>{{ paciente.tipo_identificacion }} {{ paciente.numero_identificacion }} <small>({{ paciente.nombre }})</small></strong>
        </div>
@@ -99,6 +109,7 @@ export default {
       doctores:[],
       busquedadoctores:'',
       ordenactual: 'antiguedad',
+      doctorExpandido: null,
 
       pacientes: [],
       busquedapacientes: '',
@@ -161,6 +172,14 @@ export default {
     }
   },
 
+  toggleDoctor(id_del_doctor) {
+      if (this.doctorExpandido === id_del_doctor) {
+        this.doctorExpandido = null; // Si ya estaba abierto, lo cierra
+      } else {
+        this.doctorExpandido = id_del_doctor; // Abre el doctor que clickeaste
+      }
+    },
+
   async eliminardoctores(id_del_doctor) {
     const confirmacion = confirm("¿Estás seguro de que deseas eliminar a este doctor?");
     if (!confirmacion) return;
@@ -174,7 +193,7 @@ export default {
        }
 });
 
-      this.doctores = this.doctor.filter(doctor => doctor._id !== id_del_doctor);
+      this.doctores = this.doctores.filter(doctor => doctor._id !== id_del_doctor);
       
       alert("Paciente eliminado exitosamente.");
 
@@ -259,21 +278,21 @@ h3{
   display: block;
   width: 100%;
   max-width: 600px;
-  margin: 0 auto 20px auto; /* Centrado igual que la lista */
+  margin: 0 auto 20px auto; 
   padding: 15px 20px;
   font-size: 18px; 
   font-family: 'Times New Roman', Times, serif;
   background-color: #f9f9f9;
   border: 1px solid #ddd;
-  border-radius: 8px; /* Bordes redondeados como el cajoncito */
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Sombra igual al cajoncito */
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   box-sizing: border-box;
   transition: box-shadow 0.2s;
 }
 
 .busqueda:focus {
   outline: none;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2); /* Sombra más fuerte al hacer clic */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
   border-color: #3cd9e7;
 }
 
@@ -347,36 +366,39 @@ h3{
 }
 
 .cajoncito {
-  display: flex; /* Para poner la info a la izquierda y el botón a la derecha */
+  display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-direction: column;
   
   
   background-color: #f9f9f9;
   border: 1px solid #ddd;
-  border-radius: 8px; /* Bordes redondeados */
+  border-radius: 8px; 
   margin-bottom: 10px;
   padding: 15px 20px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, 
+  box-shadow 0.2s;
 }
 
 .cajoncito:hover {
-  transform: translateY(-2px); /* Se levanta un poquito al pasar el mouse */
+  transform: translateY(-2px); 
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.cajoncito-cabecera { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  width: 100%; 
 }
 
 .info-usuario {
-  flex-grow: 1; /* Ocupa todo el espacio izquierdo posible */
-  cursor: pointer; /* Cambia el mouse a una manito */
+  flex-grow: 1; 
+  cursor: pointer; 
   text-align: left;
   font-size: 18px;
   color: #333;
-}
-
-.info-usuario small {
-  color: #666;
-  font-size: 14px;
 }
 
 .subtexto { 
@@ -384,10 +406,34 @@ h3{
   font-size: 14px; 
   color: #555; 
 }
+.ver-mas { margin: 5px 0 0 0; 
+  font-size: 12px; 
+  color: #165783; 
+  font-weight: bold; 
+}
+
+.detalles-desplegables { 
+  margin-top: 2px; 
+  padding-top: 2px; 
+  border-top: 1px dashed #ccc;
+  text-align: left; 
+  font-size: 16px; color: #333; 
+  animation: fadeIn 0.3s ease-in-out; 
+
+}
+
+.detalles-desplegables p { 
+  margin: 8px 0; 
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 .btn-eliminar {
   font-family: 'Times New Roman', Times, serif;
-  background-color: #3cd9e7; /* Rojo de peligro */
+  background-color: #3cd9e7; 
   color: white;
   border: none;
   border-radius: 5px;
@@ -398,7 +444,7 @@ h3{
 }
 
 .btn-eliminar:hover {
-  background-color: #165783; /* Rojo más oscuro al pasar el mouse */
+  background-color: #165783; 
 }
 
 </style>

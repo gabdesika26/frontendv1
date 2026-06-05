@@ -174,21 +174,21 @@ h3{
   display: block;
   width: 100%;
   max-width: 600px;
-  margin: 0 auto 20px auto; /* Centrado igual que la lista */
+  margin: 0 auto 20px auto; 
   padding: 15px 20px;
   font-size: 18px; 
   font-family: 'Times New Roman', Times, serif;
   background-color: #f9f9f9;
   border: 1px solid #ddd;
-  border-radius: 8px; /* Bordes redondeados como el cajoncito */
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Sombra igual al cajoncito */
+  border-radius: 8px; 
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   box-sizing: border-box;
   transition: box-shadow 0.2s;
 }
 
 .busqueda:focus {
   outline: none;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2); /* Sombra más fuerte al hacer clic */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
   border-color: #3cd9e7;
 }
 
@@ -218,7 +218,7 @@ h3{
   background-color: #ddd;
 }
 
-/* Clase dinámica para cuando el botón está seleccionado */
+
 .btn-orden.activo {
   background-color: #3cd9e7;
   color: white;
@@ -259,14 +259,14 @@ h3{
   margin: 20px auto;
 }
 .cajoncito {
-  display: flex; /* Para poner la info a la izquierda y el botón a la derecha */
+  display: flex; 
   justify-content: space-between;
   align-items: center;
   
   
   background-color: #f9f9f9;
   border: 1px solid #ddd;
-  border-radius: 8px; /* Bordes redondeados */
+  border-radius: 8px; 
   margin-bottom: 10px;
   padding: 15px 20px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -274,13 +274,13 @@ h3{
 }
 
 .cajoncito:hover {
-  transform: translateY(-2px); /* Se levanta un poquito al pasar el mouse */
+  transform: translateY(-2px); 
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
 }
 
 .info-paciente {
-  flex-grow: 1; /* Ocupa todo el espacio izquierdo posible */
-  cursor: pointer; /* Cambia el mouse a una manito */
+  flex-grow: 1;
+  cursor: pointer; 
   text-align: left;
   font-size: 18px;
   color: #333;
@@ -293,7 +293,7 @@ h3{
 
 .btn-eliminar {
   font-family: 'Times New Roman', Times, serif;
-  background-color: #3cd9e7; /* Rojo de peligro */
+  background-color: #3cd9e7;
   color: white;
   border: none;
   border-radius: 5px;
@@ -304,7 +304,7 @@ h3{
 }
 
 .btn-eliminar:hover {
-  background-color: #165783; /* Rojo más oscuro al pasar el mouse */
+  background-color: #165783; 
 }
 
 </style>
